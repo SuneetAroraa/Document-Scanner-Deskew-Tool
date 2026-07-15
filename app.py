@@ -83,8 +83,8 @@ def contour_approximation(image):
     return doc_contour
 
 
-#path = input("Enter path of image: ")
-path = "/Users/suneetarora/Desktop/Doc Scanner and Deskew/image1.png"
+path = input("Enter path of image: ")
+
 
 image = cv2.imread(path,cv2.IMREAD_GRAYSCALE)
 cv2.imshow("Input Image",image)
