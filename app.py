@@ -2,14 +2,12 @@ import cv2
 import numpy as np
 
 def apply_adaptive_threshold(img):
-    img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     img = cv2.GaussianBlur(img,(5,5),0)
-    th = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 35, 15)
+    th = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 41, 17)
     return th
 
 def skew(img):
-    gray = cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
-    edge = cv2.Canny(gray,50,150)
+    edge = cv2.Canny(img,50,150)
     lines = cv2.HoughLines(edge,1,np.pi/180,200)
 
     angles = []
@@ -66,7 +64,8 @@ def perspective_transform(image,doc_contour):
     return pers_transform
 
 def contour_approximation(image):
-    edged = cv2.Canny(image,50,150)
+    blur = cv2.GaussianBlur(image,(5,5),0)
+    edged = cv2.Canny(blur,50,150)
 
     contours, heirarchy = cv2.findContours(edged, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
 
@@ -79,30 +78,32 @@ def contour_approximation(image):
             doc_contour = approx
             break
 
-    image = cv2.cvtColor(image,cv2.COLOR_GRAY2BGR)
     return doc_contour
 
 
-path = input("Enter path of image: ")
+def main():
+    path = input("Enter path of image: ")
+    image = cv2.imread(path,cv2.IMREAD_GRAYSCALE)
+    cv2.imshow("Input Image",image)
 
+    doc_contour = contour_approximation(image)
 
-image = cv2.imread(path,cv2.IMREAD_GRAYSCALE)
-cv2.imshow("Input Image",image)
+    if doc_contour is not None:
+        img_cpy = cv2.cvtColor(image,cv2.COLOR_GRAY2BGR)
+        cv2.drawContours(img_cpy,[doc_contour],-1,(0,0,255),3)
+        cv2.imshow("Detected",img_cpy)
 
-doc_contour = contour_approximation(image)
-image = cv2.cvtColor(image,cv2.COLOR_GRAY2BGR)
-if doc_contour is not None:
-    img_cpy = image.copy()
-    cv2.drawContours(img_cpy,[doc_contour],-1,(0,0,255),3)
-    cv2.imshow("Detected",img_cpy)
+        pers_transform = perspective_transform(image,doc_contour)
+        cv2.imshow("After Perspective Transform",pers_transform)
 
-    pers_transform = perspective_transform(image,doc_contour)
-    cv2.imshow("After Perspective Transform",pers_transform)
-    skew_corrected = skew(pers_transform)
-    cv2.imshow("After Skew Correction", skew_corrected)
+        adaptive_thresh = apply_adaptive_threshold(pers_transform)
+        cv2.imshow("After Threshold",adaptive_thresh)
 
-    adaptive_thresh = apply_adaptive_threshold(skew_corrected)
-    cv2.imshow("After Threshold",adaptive_thresh)
-    cv2.waitKey(0)
-else:
-    print("Not Detected")
+        skew_corrected = skew(adaptive_thresh)
+        cv2.imshow("After Skew Correction", skew_corrected)
+        cv2.waitKey(0)
+    else:
+        print("Not Detected")
+
+if __name__ == "__main__":
+    main()
