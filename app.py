@@ -4,9 +4,8 @@ import numpy as np
 def apply_adaptive_threshold(img):
     clahe = cv2.createCLAHE(clipLimit=2.0,tileGridSize=(8,8))
     img = clahe.apply(img)
-    img = cv2.resize(img, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
     img = cv2.GaussianBlur(img,(5,5),0)
-    th = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 61, 25)
+    th = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 25, 15)
     return th
 
 def detect_skew(img):
@@ -18,14 +17,15 @@ def detect_skew(img):
     if lines is not None:
         for rho,theta in lines[:,0]:
             angle = (theta * 180 / np.pi) - 90
+            if abs(angle) < 45:
+                angles.append(angle)
             angles.append(angle)
 
     if len(angles) == 0:
         return 0.0
     
     skew_angle = np.median(angles)
-    print(skew_angle)
-    return skew_angle
+    return skew_angle if abs(skew_angle) > 0.5 else 0.0
     
 def skew_correction(img,angle):
     h,w = img.shape[:2]
@@ -101,8 +101,10 @@ def main():
         pers_transform = perspective_transform(image,doc_contour)
         cv2.imshow("After Perspective Transform",pers_transform)
 
+        upscaled = cv2.resize(pers_transform, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
         angle = detect_skew(pers_transform)
-        adaptive_thresh = apply_adaptive_threshold(pers_transform)
+
+        adaptive_thresh = apply_adaptive_threshold(upscaled)
         cv2.imshow("After Threshold",adaptive_thresh)
 
         skew_corrected = skew_correction(adaptive_thresh,angle)
