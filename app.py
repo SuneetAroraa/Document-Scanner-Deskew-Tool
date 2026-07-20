@@ -102,7 +102,7 @@ def main():
         cv2.imshow("After Perspective Transform",pers_transform)
 
         upscaled = cv2.resize(pers_transform, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
-        angle = detect_skew(pers_transform)
+        angle = detect_skew(upscaled)
 
         adaptive_thresh = apply_adaptive_threshold(upscaled)
         cv2.imshow("After Threshold",adaptive_thresh)
