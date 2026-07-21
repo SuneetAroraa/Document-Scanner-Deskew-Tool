@@ -36,6 +36,7 @@ python -m uvicorn main:app --reload
 If no document is found in the photo, the endpoint just returns an error instead of trying to process a bad image.
 
 ## Testing the endpoint
+A sample document photo (`image1.jpeg`) is included in this repo for testing.
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/scan" \
