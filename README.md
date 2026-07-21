@@ -12,14 +12,13 @@ source venv/bin/activate
 
 2. Install dependencies
 ```bash
-pip install fastapi uvicorn python-multipart opencv-python numpy
+pip install -r requirements.txt
 ```
 
 3. Run the server
 ```bash
 python -m uvicorn main:app --reload
 ```
-(use `python -m uvicorn`, not just `uvicorn` — otherwise it can pick up the wrong Python install and you'll get import errors)
 
 4. Open http://127.0.0.1:8000/docs to test it in the browser, or use the curl command below.
 
