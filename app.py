@@ -19,7 +19,6 @@ def detect_skew(img):
             angle = (theta * 180 / np.pi) - 90
             if abs(angle) < 45:
                 angles.append(angle)
-            angles.append(angle)
 
     if len(angles) == 0:
         return 0.0
